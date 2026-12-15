@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="execution-mode" content="recorded">
+    <meta name="theme-color" content="#f5f8fb">
+    <meta name="description" content="An interactive reliability lab. Inspect real Python and SQLite results for stale data, duplicates, ordering, transaction rollback, backup recovery, and disk guards using synthetic fixtures.">
+    <title>Arb Intel Data Lab · Reliability, inspected</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to the lab</a>
+
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="./" aria-label="Arb Intel Data Lab home">
+          <svg class="brand-mark" width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="#173451"/>
+            <path d="M8 22V16M16 22V10M24 22V13" stroke="#DDEBFF" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="8" cy="12" r="2" fill="#7AE1CC"/>
+            <circle cx="24" cy="9" r="2" fill="#7AE1CC"/>
+          </svg>
+          <span class="brand-name">Arb Intel <span class="brand-divider" aria-hidden="true">/</span> <span class="brand-lab">Data Lab</span></span>
+        </a>
+        <nav class="header-links" aria-label="Related work">
+          <a href="https://anthony-farah.pages.dev/">Portfolio <span data-icon="external" aria-hidden="true"></span></a>
+          <a href="https://github.com/anthony-maurice-farah/room-audio-lab">ROOM Audio Lab <span data-icon="external" aria-hidden="true"></span></a>
+          <a href="https://github.com/anthony-maurice-farah/arb-intel-data-lab">Source <span data-icon="external" aria-hidden="true"></span></a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="shell" tabindex="-1">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span> Systems engineering <span class="eyebrow-separator" aria-hidden="true">/</span> Lab 02</p>
+          <h1 id="page-title">Make failure observable.</h1>
+          <p class="hero-description">A small data pipeline with real transactions, deliberate faults, and a complete decision trail. Inspect six synthetic scenarios, one operation at a time.</p>
+          <div class="stack-labels" aria-label="Lab technologies and data">
+            <span>Python 3.12</span><span aria-hidden="true">·</span><span>SQLite</span><span aria-hidden="true">·</span><span>Synthetic fixtures</span>
+          </div>
+        </div>
+        <aside id="execution-notice" class="execution-notice" aria-labelledby="execution-title">
+          <div class="execution-topline"><span class="execution-dot" aria-hidden="true"></span><span>Execution mode</span></div>
+          <h2 id="execution-title">Recorded Python replays</h2>
+          <p id="execution-description">Results from isolated Python + SQLite runs. This hosted explorer plays them back locally.</p>
+          <div class="execution-footnote"><span data-icon="shield" aria-hidden="true"></span><span id="execution-footnote">Fictional sources. Inspectable evidence.</span></div>
+        </aside>
+      </section>
+
+      <div id="loading-panel" class="loading-panel" role="status">
+        <div class="loading-heading"><span class="loading-spinner" aria-hidden="true"></span><span id="loading-message">Loading recorded Python results…</span></div>
+        <p>The explorer is preparing the scenario evidence.</p>
+        <div class="loading-skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
+      </div>
+
+      <section id="error-panel" class="error-panel" aria-labelledby="error-title" hidden>
+        <span class="error-symbol" data-icon="alert" aria-hidden="true"></span>
+        <div>
+          <p class="eyebrow">Evidence unavailable</p>
+          <h2 id="error-title">The replay could not be loaded.</h2>
+          <p id="error-message" role="alert"></p>
+          <p id="error-detail" class="error-detail"></p>
+          <button id="retry-load" class="button button-primary" type="button"><span data-icon="refresh" aria-hidden="true"></span>Try again</button>
+        </div>
+      </section>
+
+      <noscript><div class="error-panel"><div><h2>JavaScript is needed to explore the replays.</h2><p>The interface runs locally in your browser. You can also <a href="./replays.json">open the recorded JSON evidence</a>.</p></div></div></noscript>
+
+      <div id="lab-layout" class="lab-layout" hidden>
+        <aside class="scenario-sidebar" aria-label="Scenario library">
+          <div class="sidebar-heading"><h2>Scenarios</h2><span id="scenario-count" class="mono"></span></div>
+          <p class="sidebar-description">Choose a failure to inspect.</p>
+          <nav aria-label="Reliability scenarios"><ol id="scenario-list" class="scenario-list"></ol></nav>
+          <div class="sidebar-contract">
+            <p class="eyebrow">The trust contract</p>
+            <ul>
+              <li><span data-icon="clock" aria-hidden="true"></span><span>Source time drives freshness.</span></li>
+              <li><span data-icon="layers" aria-hidden="true"></span><span>Only valid changes persist.</span></li>
+              <li><span data-icon="shield" aria-hidden="true"></span><span>A good backup survives failure.</span></li>
+            </ul>
+            <p class="sidebar-note">A new, independent teaching implementation. Every source and event is fictional.</p>
+          </div>
+        </aside>
+
+        <section id="workspace" class="workspace" aria-labelledby="scenario-title" aria-busy="false">
+          <header class="scenario-header">
+            <div class="scenario-heading-copy">
+              <p id="scenario-position" class="eyebrow"></p>
+              <h2 id="scenario-title"></h2>
+              <p id="scenario-summary" class="scenario-summary"></p>
+            </div>
+            <button id="download-trace" class="button button-quiet download-button" type="button" disabled><span data-icon="download" aria-hidden="true"></span>Download trace</button>
+          </header>
+          <div class="principle"><span data-icon="check-shield" aria-hidden="true"></span><p><span class="principle-label">Invariant</span><span id="scenario-principle"></span></p></div>
+
+          <div id="run-loading" class="run-loading" role="status" hidden><span class="loading-spinner" aria-hidden="true"></span><div><strong>Running an isolated Python scenario…</strong><p>The local API is creating fresh temporary storage.</p></div></div>
+          <section id="run-error" class="run-error" aria-labelledby="run-error-title" hidden>
+            <span data-icon="alert" aria-hidden="true"></span>
+            <div><h3 id="run-error-title">This run did not return evidence.</h3><p id="run-error-message" role="alert"></p><button id="retry-run" class="button button-primary" type="button"><span data-icon="refresh" aria-hidden="true"></span>Run again</button></div>
+          </section>
+
+          <div id="workspace-content" hidden>
+            <section class="replay-panel" aria-labelledby="step-title">
+              <div class="replay-topline">
+                <div class="replay-label"><span class="small-square" aria-hidden="true"></span><span id="replay-mode-label">Recorded replay</span><span class="slash" aria-hidden="true">/</span><span id="step-position" class="mono"></span></div>
+                <div class="fixture-clock"><span data-icon="clock" aria-hidden="true"></span><span>Fixture clock</span><time id="step-time" class="mono"></time><span id="step-date" class="clock-date"></span></div>
+              </div>
+              <div class="step-stage">
+                <div class="step-title-line"><span id="step-number" class="step-number mono" aria-hidden="true"></span><div><p id="step-operation" class="operation-label"></p><h3 id="step-title"></h3></div></div>
+                <p id="step-message" class="step-message"></p>
+              </div>
+              <div class="playback-controls" role="group" aria-label="Replay controls">
+                <div class="transport-controls">
+                  <button id="previous-step" class="button button-secondary" type="button" aria-label="Previous step"><span data-icon="chevron-left" aria-hidden="true"></span><span>Previous step</span></button>
+                  <button id="play-replay" class="button button-primary play-button" type="button" aria-label="Play replay" aria-pressed="false"><span id="play-icon" aria-hidden="true"></span><span id="play-label">Play replay</span></button>
+                  <button id="next-step" class="button button-secondary" type="button" aria-label="Next step"><span>Next step</span><span data-icon="chevron-right" aria-hidden="true"></span></button>
+                </div>
+                <div class="utility-controls">
+                  <button id="reset-replay" class="button button-quiet" type="button" aria-label="Reset replay"><span data-icon="refresh" aria-hidden="true"></span><span>Reset replay</span></button>
+                  <button id="run-again" class="button button-secondary" type="button" hidden><span data-icon="run" aria-hidden="true"></span><span>Run again</span></button>
+                </div>
+              </div>
+              <ol id="step-track" class="step-track" aria-label="Replay steps"></ol>
+              <p id="controls-explanation" class="controls-explanation">Playback advances the recorded evidence. Python does not run in this browser.</p>
+            </section>
+
+            <section class="metrics-section" aria-labelledby="metrics-title">
+              <div class="section-heading compact-heading"><h3 id="metrics-title">State after this step</h3><span class="quiet-label">90-second freshness window</span></div>
+              <dl class="state-metrics">
+                <div class="state-metric metric-fresh"><dt><span class="status-dot" aria-hidden="true"></span>Fresh records</dt><dd id="metric-fresh"></dd></div>
+                <div class="state-metric metric-stale"><dt><span class="status-dot" aria-hidden="true"></span>Not fresh</dt><dd id="metric-stale"></dd></div>
+                <div class="state-metric"><dt><span data-icon="layers" aria-hidden="true"></span>Latest rows</dt><dd id="metric-latest"></dd></div>
+                <div class="state-metric"><dt><span data-icon="history" aria-hidden="true"></span>History rows</dt><dd id="metric-history"></dd></div>
+              </dl>
+              <div class="cumulative-metrics"><p>Cumulative in this run</p><dl><div><dt>Received</dt><dd id="metric-received"></dd></div><div><dt>Inserted</dt><dd id="metric-inserted"></dd></div><div><dt>Duplicates</dt><dd id="metric-duplicates"></dd></div><div><dt>Rejected</dt><dd id="metric-rejected"></dd></div><div><dt>Out of order</dt><dd id="metric-out-of-order"></dd></div></dl></div>
+            </section>
+
+            <section class="board-panel" aria-labelledby="board-title">
+              <div class="section-heading board-heading"><div class="heading-with-count"><h3 id="board-title">Current record board</h3><span id="board-count" class="count-badge mono"></span></div><span class="quiet-label">Latest known state</span></div>
+              <div id="board-empty" class="empty-board" hidden><span data-icon="database" aria-hidden="true"></span><h4>No current records</h4><p>This operation has not produced a current row. The decision trace explains why.</p></div>
+              <div id="board-table-wrap" class="board-table-wrap">
+                <table class="record-table">
+                  <caption class="sr-only">Latest records at this step. Expand a record to inspect its canonical identity, source timestamp, receive timestamp, and detail.</caption>
+                  <colgroup><col class="record-col"><col class="value-col"><col class="age-col"><col class="trust-col"><col class="inspect-col"></colgroup>
+                  <thead><tr><th scope="col">Source / record</th><th scope="col" class="numeric-column">Value</th><th scope="col" class="numeric-column">Source age</th><th scope="col">Trust</th><th scope="col"><span class="sr-only">Inspect record</span></th></tr></thead>
+                  <tbody id="record-rows"></tbody>
+                </table>
+              </div>
+              <div class="board-footnote"><span data-icon="info" aria-hidden="true"></span><p>Freshness follows the source timestamp. Expand a row to compare source time with receive time.</p></div>
+            </section>
+
+            <div class="analysis-grid">
+              <section class="trace-panel" aria-labelledby="trace-title">
+                <div class="section-heading"><div class="heading-with-count"><h3 id="trace-title">Decision trace</h3><span id="decision-count" class="count-badge mono"></span></div><span class="quiet-label">This operation</span></div>
+                <ol id="decision-list" class="decision-list"></ol>
+                <p id="decisions-empty" class="empty-inline" hidden>No record decisions were emitted for this operation.</p>
+              </section>
+              <section class="storage-panel" aria-labelledby="storage-title">
+                <div class="section-heading"><h3 id="storage-title">Persistence evidence</h3><span class="engine-tag"><span data-icon="database" aria-hidden="true"></span>SQLite</span></div>
+                <dl class="storage-counts"><div><dt>Snapshots</dt><dd id="storage-snapshots" class="mono"></dd></div><div><dt>History</dt><dd id="storage-history" class="mono"></dd></div><div><dt>Latest</dt><dd id="storage-latest" class="mono"></dd></div></dl>
+                <div class="backup-status-row"><span class="storage-symbol" data-icon="shield" aria-hidden="true"></span><div><p class="field-label">Backup status</p><p id="backup-status" class="backup-status"></p></div></div>
+                <div id="backup-evidence" class="backup-evidence" hidden>
+                  <p id="backup-comparison" class="backup-comparison" hidden></p>
+                  <dl class="hash-pair"><div><dt>Before <span>SHA-256</span></dt><dd><code id="backup-before"></code></dd></div><div><dt>After <span>SHA-256</span></dt><dd><code id="backup-after"></code></dd></div></dl>
+                  <p id="backup-restored" class="backup-restored" hidden></p>
+                  <p class="evidence-note">Digests describe the actual backup files produced by this run.</p>
+                </div>
+                <div id="disk-evidence" class="disk-evidence" hidden><div><span data-icon="drive" aria-hidden="true"></span><span>Simulated free disk</span><strong id="disk-free" class="mono"></strong></div><p>Mock disk measurement; no real disk is filled.</p></div>
+              </section>
+            </div>
+
+            <section class="inspection-section" aria-labelledby="inspection-title">
+              <div class="section-heading compact-heading"><h3 id="inspection-title">Inspect the evidence</h3><span class="quiet-label">Unmodified JSON</span></div>
+              <details class="json-inspector"><summary><span data-icon="code" aria-hidden="true"></span><span>Input payload</span><span id="input-type-label" class="inspector-hint"></span><span class="disclosure-icon" data-icon="chevron-right" aria-hidden="true"></span></summary><div class="json-content"><pre tabindex="0" aria-label="Input payload JSON"><code id="input-json"></code></pre></div></details>
+              <details class="json-inspector"><summary><span data-icon="file" aria-hidden="true"></span><span>Complete step output</span><span class="inspector-hint">Metrics, records &amp; decisions</span><span class="disclosure-icon" data-icon="chevron-right" aria-hidden="true"></span></summary><div class="json-content"><pre tabindex="0" aria-label="Complete step JSON"><code id="step-json"></code></pre></div></details>
+            </section>
+
+            <aside class="lesson-panel"><span data-icon="arrow-up-right" aria-hidden="true"></span><div><h3>What this demonstrates</h3><p id="scenario-lesson"></p></div></aside>
+          </div>
+        </section>
+      </div>
+
+      <section class="architecture-section" aria-labelledby="architecture-title">
+        <div class="architecture-heading"><p class="eyebrow">An explicit execution boundary</p><h2 id="architecture-title">Real runs. Readable evidence.</h2><p>The interface exposes the result of each operation, including the ones that fail.</p></div>
+        <ol class="architecture-flow" aria-label="How the recorded evidence is produced"><li><span class="flow-number mono">01</span><span><strong>Synthetic fixture</strong><small>Fixed inputs &amp; fixture clock</small></span></li><li><span class="flow-number mono">02</span><span><strong>Python + SQLite</strong><small>Isolated temporary storage</small></span></li><li><span class="flow-number mono">03</span><span><strong>Recorded result</strong><small>Rows, counts &amp; decisions</small></span></li><li><span class="flow-number mono">04</span><span><strong>This explorer</strong><small>Step through the evidence</small></span></li></ol>
+        <div class="execution-comparison"><div><h3><span class="comparison-label">Hosted</span>Recorded Python replays</h3><p>Scenarios run before publication. This page loads their JSON results and replays each recorded step locally.</p></div><div><h3><span class="comparison-label">Local</span>Live Python API</h3><p>FastAPI serves this same interface in live mode. Selecting a scenario or choosing <strong>Run again</strong> executes a fresh run through <code>POST /api/replays/{id}</code>.</p></div></div>
+      </section>
+    </main>
+
+    <footer class="site-footer"><div class="shell footer-inner"><p>A reliability lab by <a href="https://anthony-farah.pages.dev/">Anthony Farah</a></p><p>Independent implementation <span aria-hidden="true">·</span> Fictional data <span aria-hidden="true">·</span> No betting recommendations</p></div></footer>
+    <div id="announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>

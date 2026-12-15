@@ -1,0 +1,2051 @@
+{
+  "schema_version": 1,
+  "project": "Arb Intel Data Lab",
+  "mode": "recorded",
+  "provenance": {
+    "engine": "Python 3.12 + SQLite",
+    "data": "Synthetic fixtures",
+    "execution": "Actual isolated Python runs; hosted explorer replays recorded results."
+  },
+  "scenarios": [
+    {
+      "id": "healthy-duplicates",
+      "label": "Healthy + duplicates",
+      "summary": "Two fictional sources arrive, a batch repeats, and one source changes.",
+      "lesson": "Repeated delivery should not manufacture new history or renew source freshness.",
+      "principle": "One stored revision per genuine source update.",
+      "steps": [
+        {
+          "title": "Receive two fresh records",
+          "at": "2026-01-15T12:00:05Z",
+          "message": "Two fictional source records commit together. Both have source timestamps five seconds old.",
+          "operation": "ingest",
+          "decisions": [
+            {
+              "kind": "accepted",
+              "reason": "A new source revision was committed.",
+              "record": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]"
+            },
+            {
+              "kind": "accepted",
+              "reason": "A new source revision was committed.",
+              "record": "[\"Beacon\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"below\"]"
+            }
+          ],
+          "input": {
+            "records": [
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "102.25",
+                "source_updated_at": "2026-01-15T12:00:00Z"
+              },
+              {
+                "provider": "Beacon",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "below",
+                "value": "98.5",
+                "source_updated_at": "2026-01-15T12:00:00Z"
+              }
+            ],
+            "received_at": "2026-01-15T12:00:05Z",
+            "controls": {}
+          },
+          "metrics": {
+            "received": 2,
+            "inserted": 2,
+            "duplicates": 0,
+            "rejected": 0,
+            "out_of_order": 0,
+            "history_count": 2,
+            "latest_count": 2,
+            "fresh_count": 2,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "102.25",
+              "source_updated_at": "2026-01-15T12:00:00.000000Z",
+              "received_at": "2026-01-15T12:00:05.000000Z",
+              "age_s": 5.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            },
+            {
+              "key": "[\"Beacon\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"below\"]",
+              "source": "Beacon",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "below",
+              "value": "98.5",
+              "source_updated_at": "2026-01-15T12:00:00.000000Z",
+              "received_at": "2026-01-15T12:00:05.000000Z",
+              "age_s": 5.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 1,
+            "history": 2,
+            "latest": 2,
+            "backup_status": "not attempted",
+            "backup_before_sha256": null,
+            "backup_after_sha256": null,
+            "backup_rows": null,
+            "free_mb": null
+          }
+        },
+        {
+          "title": "Replay the same source payload",
+          "at": "2026-01-15T12:00:15Z",
+          "message": "Both records are duplicates. Snapshot and history counts remain unchanged, as do stored timestamps.",
+          "operation": "ingest",
+          "decisions": [
+            {
+              "kind": "duplicate",
+              "reason": "Same identity, source timestamp, and value; no new snapshot, history, or freshness.",
+              "record": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]"
+            },
+            {
+              "kind": "duplicate",
+              "reason": "Same identity, source timestamp, and value; no new snapshot, history, or freshness.",
+              "record": "[\"Beacon\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"below\"]"
+            }
+          ],
+          "input": {
+            "records": [
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "102.25",
+                "source_updated_at": "2026-01-15T12:00:00Z"
+              },
+              {
+                "provider": "Beacon",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "below",
+                "value": "98.5",
+                "source_updated_at": "2026-01-15T12:00:00Z"
+              }
+            ],
+            "received_at": "2026-01-15T12:00:15Z",
+            "controls": {}
+          },
+          "metrics": {
+            "received": 4,
+            "inserted": 2,
+            "duplicates": 2,
+            "rejected": 0,
+            "out_of_order": 0,
+            "history_count": 2,
+            "latest_count": 2,
+            "fresh_count": 2,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "102.25",
+              "source_updated_at": "2026-01-15T12:00:00.000000Z",
+              "received_at": "2026-01-15T12:00:05.000000Z",
+              "age_s": 15.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            },
+            {
+              "key": "[\"Beacon\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"below\"]",
+              "source": "Beacon",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "below",
+              "value": "98.5",
+              "source_updated_at": "2026-01-15T12:00:00.000000Z",
+              "received_at": "2026-01-15T12:00:05.000000Z",
+              "age_s": 15.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 1,
+            "history": 2,
+            "latest": 2,
+            "backup_status": "not attempted",
+            "backup_before_sha256": null,
+            "backup_after_sha256": null,
+            "backup_rows": null,
+            "free_mb": null
+          }
+        },
+        {
+          "title": "Commit one genuine update",
+          "at": "2026-01-15T12:00:30Z",
+          "message": "Atlas publishes a new source timestamp and value. Exactly one history revision is added.",
+          "operation": "ingest",
+          "decisions": [
+            {
+              "kind": "accepted",
+              "reason": "A new source revision was committed.",
+              "record": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]"
+            }
+          ],
+          "input": {
+            "records": [
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "103.125",
+                "source_updated_at": "2026-01-15T12:00:25Z"
+              }
+            ],
+            "received_at": "2026-01-15T12:00:30Z",
+            "controls": {}
+          },
+          "metrics": {
+            "received": 5,
+            "inserted": 3,
+            "duplicates": 2,
+            "rejected": 0,
+            "out_of_order": 0,
+            "history_count": 3,
+            "latest_count": 2,
+            "fresh_count": 2,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "103.125",
+              "source_updated_at": "2026-01-15T12:00:25.000000Z",
+              "received_at": "2026-01-15T12:00:30.000000Z",
+              "age_s": 5.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            },
+            {
+              "key": "[\"Beacon\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"below\"]",
+              "source": "Beacon",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "below",
+              "value": "98.5",
+              "source_updated_at": "2026-01-15T12:00:00.000000Z",
+              "received_at": "2026-01-15T12:00:05.000000Z",
+              "age_s": 30.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 2,
+            "history": 3,
+            "latest": 2,
+            "backup_status": "not attempted",
+            "backup_before_sha256": null,
+            "backup_after_sha256": null,
+            "backup_rows": null,
+            "free_mb": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "stale-arrival",
+      "label": "Fresh arrival, stale source",
+      "summary": "A newly received batch still carries an old source timestamp.",
+      "lesson": "Evaluate freshness from the source update, and keep receipt time as separate provenance.",
+      "principle": "A successful delivery does not prove that the underlying value is current.",
+      "steps": [
+        {
+          "title": "Start with a fresh source value",
+          "at": "2026-01-15T12:00:05Z",
+          "message": "The record is five seconds old when first received.",
+          "operation": "ingest",
+          "decisions": [
+            {
+              "kind": "accepted",
+              "reason": "A new source revision was committed.",
+              "record": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]"
+            }
+          ],
+          "input": {
+            "records": [
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "102.25",
+                "source_updated_at": "2026-01-15T12:00:00Z"
+              }
+            ],
+            "received_at": "2026-01-15T12:00:05Z",
+            "controls": {}
+          },
+          "metrics": {
+            "received": 1,
+            "inserted": 1,
+            "duplicates": 0,
+            "rejected": 0,
+            "out_of_order": 0,
+            "history_count": 1,
+            "latest_count": 1,
+            "fresh_count": 1,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "102.25",
+              "source_updated_at": "2026-01-15T12:00:00.000000Z",
+              "received_at": "2026-01-15T12:00:05.000000Z",
+              "age_s": 5.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 1,
+            "history": 1,
+            "latest": 1,
+            "backup_status": "not attempted",
+            "backup_before_sha256": null,
+            "backup_after_sha256": null,
+            "backup_rows": null,
+            "free_mb": null
+          }
+        },
+        {
+          "title": "Receive the unchanged value again",
+          "at": "2026-01-15T12:01:10Z",
+          "message": "A successful delivery repeats the old source revision. No stored timestamp is refreshed.",
+          "operation": "ingest",
+          "decisions": [
+            {
+              "kind": "duplicate",
+              "reason": "Same identity, source timestamp, and value; no new snapshot, history, or freshness.",
+              "record": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]"
+            }
+          ],
+          "input": {
+            "records": [
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "102.25",
+                "source_updated_at": "2026-01-15T12:00:00Z"
+              }
+            ],
+            "received_at": "2026-01-15T12:01:10Z",
+            "controls": {}
+          },
+          "metrics": {
+            "received": 2,
+            "inserted": 1,
+            "duplicates": 1,
+            "rejected": 0,
+            "out_of_order": 0,
+            "history_count": 1,
+            "latest_count": 1,
+            "fresh_count": 1,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "102.25",
+              "source_updated_at": "2026-01-15T12:00:00.000000Z",
+              "received_at": "2026-01-15T12:00:05.000000Z",
+              "age_s": 70.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 1,
+            "history": 1,
+            "latest": 1,
+            "backup_status": "not attempted",
+            "backup_before_sha256": null,
+            "backup_after_sha256": null,
+            "backup_rows": null,
+            "free_mb": null
+          }
+        },
+        {
+          "title": "Cross the freshness boundary",
+          "at": "2026-01-15T12:01:35Z",
+          "message": "The attempted receipt is new, but source age is 95 seconds. The batch is a duplicate and the fresh count is zero.",
+          "operation": "ingest",
+          "decisions": [
+            {
+              "kind": "duplicate",
+              "reason": "Same identity, source timestamp, and value; no new snapshot, history, or freshness.",
+              "record": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]"
+            }
+          ],
+          "input": {
+            "records": [
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "102.25",
+                "source_updated_at": "2026-01-15T12:00:00Z"
+              }
+            ],
+            "received_at": "2026-01-15T12:01:35Z",
+            "controls": {}
+          },
+          "metrics": {
+            "received": 3,
+            "inserted": 1,
+            "duplicates": 2,
+            "rejected": 0,
+            "out_of_order": 0,
+            "history_count": 1,
+            "latest_count": 1,
+            "fresh_count": 0,
+            "stale_count": 1
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "102.25",
+              "source_updated_at": "2026-01-15T12:00:00.000000Z",
+              "received_at": "2026-01-15T12:00:05.000000Z",
+              "age_s": 95.0,
+              "status": "stale",
+              "detail": "Source age exceeds 90 seconds; a newer receipt does not renew it."
+            }
+          ],
+          "storage": {
+            "snapshots": 1,
+            "history": 1,
+            "latest": 1,
+            "backup_status": "not attempted",
+            "backup_before_sha256": null,
+            "backup_after_sha256": null,
+            "backup_rows": null,
+            "free_mb": null
+          }
+        },
+        {
+          "title": "Recover with a source update",
+          "at": "2026-01-15T12:02:00Z",
+          "message": "A source timestamp from second 119 restores freshness. Recovery comes from new evidence.",
+          "operation": "ingest",
+          "decisions": [
+            {
+              "kind": "accepted",
+              "reason": "A new source revision was committed.",
+              "record": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]"
+            }
+          ],
+          "input": {
+            "records": [
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "103.5",
+                "source_updated_at": "2026-01-15T12:01:59Z"
+              }
+            ],
+            "received_at": "2026-01-15T12:02:00Z",
+            "controls": {}
+          },
+          "metrics": {
+            "received": 4,
+            "inserted": 2,
+            "duplicates": 2,
+            "rejected": 0,
+            "out_of_order": 0,
+            "history_count": 2,
+            "latest_count": 1,
+            "fresh_count": 1,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "103.5",
+              "source_updated_at": "2026-01-15T12:01:59.000000Z",
+              "received_at": "2026-01-15T12:02:00.000000Z",
+              "age_s": 1.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 2,
+            "history": 2,
+            "latest": 1,
+            "backup_status": "not attempted",
+            "backup_before_sha256": null,
+            "backup_after_sha256": null,
+            "backup_rows": null,
+            "free_mb": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "validation-ordering",
+      "label": "Validation + ordering",
+      "summary": "Unknown identities, invalid numbers, conflicts, and delayed updates meet explicit gates.",
+      "lesson": "Validate identities and exact values before writing; make ordering decisions explainable.",
+      "principle": "The lab rejects time regressions and conflicting values at one source timestamp.",
+      "steps": [
+        {
+          "title": "Establish a known identity",
+          "at": "2026-01-15T12:00:10Z",
+          "message": "An exact decimal value is stored under a canonical tuple of identity fields.",
+          "operation": "ingest",
+          "decisions": [
+            {
+              "kind": "accepted",
+              "reason": "A new source revision was committed.",
+              "record": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]"
+            }
+          ],
+          "input": {
+            "records": [
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "102.25",
+                "source_updated_at": "2026-01-15T12:00:05Z"
+              }
+            ],
+            "received_at": "2026-01-15T12:00:10Z",
+            "controls": {}
+          },
+          "metrics": {
+            "received": 1,
+            "inserted": 1,
+            "duplicates": 0,
+            "rejected": 0,
+            "out_of_order": 0,
+            "history_count": 1,
+            "latest_count": 1,
+            "fresh_count": 1,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "102.25",
+              "source_updated_at": "2026-01-15T12:00:05.000000Z",
+              "received_at": "2026-01-15T12:00:10.000000Z",
+              "age_s": 5.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 1,
+            "history": 1,
+            "latest": 1,
+            "backup_status": "not attempted",
+            "backup_before_sha256": null,
+            "backup_after_sha256": null,
+            "backup_rows": null,
+            "free_mb": null
+          }
+        },
+        {
+          "title": "Reject invalid input",
+          "at": "2026-01-15T12:00:20Z",
+          "message": "An unregistered event and an infinite decimal are rejected with individual reasons. Neither changes the database.",
+          "operation": "ingest",
+          "decisions": [
+            {
+              "kind": "rejected",
+              "reason": "Unknown event identity; register the event before intake.",
+              "record": "record 1"
+            },
+            {
+              "kind": "rejected",
+              "reason": "Decimal must be finite.",
+              "record": "record 2"
+            }
+          ],
+          "input": {
+            "records": [
+              {
+                "provider": "Atlas",
+                "event_id": "unknown-event",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "102.25",
+                "source_updated_at": "2026-01-15T12:00:15Z"
+              },
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "Infinity",
+                "source_updated_at": "2026-01-15T12:00:15Z"
+              }
+            ],
+            "received_at": "2026-01-15T12:00:20Z",
+            "controls": {}
+          },
+          "metrics": {
+            "received": 3,
+            "inserted": 1,
+            "duplicates": 0,
+            "rejected": 2,
+            "out_of_order": 0,
+            "history_count": 1,
+            "latest_count": 1,
+            "fresh_count": 1,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "102.25",
+              "source_updated_at": "2026-01-15T12:00:05.000000Z",
+              "received_at": "2026-01-15T12:00:10.000000Z",
+              "age_s": 15.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 1,
+            "history": 1,
+            "latest": 1,
+            "backup_status": "not attempted",
+            "backup_before_sha256": null,
+            "backup_after_sha256": null,
+            "backup_rows": null,
+            "free_mb": null
+          }
+        },
+        {
+          "title": "Reject an equal-time conflict",
+          "at": "2026-01-15T12:00:30Z",
+          "message": "This lab requires one value per source timestamp. A conflicting value cannot replace the committed revision.",
+          "operation": "ingest",
+          "decisions": [
+            {
+              "kind": "rejected",
+              "reason": "Timestamp conflict: one source timestamp cannot identify two values.",
+              "record": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]"
+            }
+          ],
+          "input": {
+            "records": [
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "999",
+                "source_updated_at": "2026-01-15T12:00:05Z"
+              }
+            ],
+            "received_at": "2026-01-15T12:00:30Z",
+            "controls": {}
+          },
+          "metrics": {
+            "received": 4,
+            "inserted": 1,
+            "duplicates": 0,
+            "rejected": 3,
+            "out_of_order": 0,
+            "history_count": 1,
+            "latest_count": 1,
+            "fresh_count": 1,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "102.25",
+              "source_updated_at": "2026-01-15T12:00:05.000000Z",
+              "received_at": "2026-01-15T12:00:10.000000Z",
+              "age_s": 25.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 1,
+            "history": 1,
+            "latest": 1,
+            "backup_status": "not attempted",
+            "backup_before_sha256": null,
+            "backup_after_sha256": null,
+            "backup_rows": null,
+            "free_mb": null
+          }
+        },
+        {
+          "title": "Reject an older source revision",
+          "at": "2026-01-15T12:00:40Z",
+          "message": "A newly received delivery carries an older source timestamp. The current value remains intact.",
+          "operation": "ingest",
+          "decisions": [
+            {
+              "kind": "out_of_order",
+              "reason": "Older source or delivery time cannot overwrite the current revision.",
+              "record": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]"
+            }
+          ],
+          "input": {
+            "records": [
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "101",
+                "source_updated_at": "2026-01-15T12:00:03Z"
+              }
+            ],
+            "received_at": "2026-01-15T12:00:40Z",
+            "controls": {}
+          },
+          "metrics": {
+            "received": 5,
+            "inserted": 1,
+            "duplicates": 0,
+            "rejected": 3,
+            "out_of_order": 1,
+            "history_count": 1,
+            "latest_count": 1,
+            "fresh_count": 1,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "102.25",
+              "source_updated_at": "2026-01-15T12:00:05.000000Z",
+              "received_at": "2026-01-15T12:00:10.000000Z",
+              "age_s": 35.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 1,
+            "history": 1,
+            "latest": 1,
+            "backup_status": "not attempted",
+            "backup_before_sha256": null,
+            "backup_after_sha256": null,
+            "backup_rows": null,
+            "free_mb": null
+          }
+        },
+        {
+          "title": "Reject an older delivery",
+          "at": "2026-01-15T12:00:45Z",
+          "message": "A delayed batch has an earlier receipt timestamp. This lab also rejects that delivery-time regression.",
+          "operation": "ingest",
+          "decisions": [
+            {
+              "kind": "out_of_order",
+              "reason": "Older source or delivery time cannot overwrite the current revision.",
+              "record": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]"
+            }
+          ],
+          "input": {
+            "records": [
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "104",
+                "source_updated_at": "2026-01-15T12:00:06Z"
+              }
+            ],
+            "received_at": "2026-01-15T12:00:04Z",
+            "controls": {}
+          },
+          "metrics": {
+            "received": 6,
+            "inserted": 1,
+            "duplicates": 0,
+            "rejected": 3,
+            "out_of_order": 2,
+            "history_count": 1,
+            "latest_count": 1,
+            "fresh_count": 1,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "102.25",
+              "source_updated_at": "2026-01-15T12:00:05.000000Z",
+              "received_at": "2026-01-15T12:00:10.000000Z",
+              "age_s": 40.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 1,
+            "history": 1,
+            "latest": 1,
+            "backup_status": "not attempted",
+            "backup_before_sha256": null,
+            "backup_after_sha256": null,
+            "backup_rows": null,
+            "free_mb": null
+          }
+        },
+        {
+          "title": "Preserve exact identity boundaries",
+          "at": "2026-01-15T12:00:50Z",
+          "message": "45.50 repeats the existing 45.5 identity. A negative line and the literal scope 'none' create distinct identities; null scope stays distinct.",
+          "operation": "ingest",
+          "decisions": [
+            {
+              "kind": "duplicate",
+              "reason": "Same identity, source timestamp, and value; no new snapshot, history, or freshness.",
+              "record": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]"
+            },
+            {
+              "kind": "accepted",
+              "reason": "A new source revision was committed.",
+              "record": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"-45.5\",null,\"above\"]"
+            },
+            {
+              "kind": "accepted",
+              "reason": "A new source revision was committed.",
+              "record": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",\"none\",\"above\"]"
+            }
+          ],
+          "input": {
+            "records": [
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.50",
+                "scope": null,
+                "outcome": "above",
+                "value": "102.25",
+                "source_updated_at": "2026-01-15T12:00:05Z"
+              },
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "-45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "101.25",
+                "source_updated_at": "2026-01-15T12:00:46Z"
+              },
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": "none",
+                "outcome": "above",
+                "value": "100.75",
+                "source_updated_at": "2026-01-15T12:00:46Z"
+              }
+            ],
+            "received_at": "2026-01-15T12:00:50Z",
+            "controls": {}
+          },
+          "metrics": {
+            "received": 9,
+            "inserted": 3,
+            "duplicates": 1,
+            "rejected": 3,
+            "out_of_order": 2,
+            "history_count": 3,
+            "latest_count": 3,
+            "fresh_count": 3,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"-45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "101.25",
+              "source_updated_at": "2026-01-15T12:00:46.000000Z",
+              "received_at": "2026-01-15T12:00:50.000000Z",
+              "age_s": 4.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            },
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",\"none\",\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "100.75",
+              "source_updated_at": "2026-01-15T12:00:46.000000Z",
+              "received_at": "2026-01-15T12:00:50.000000Z",
+              "age_s": 4.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            },
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "102.25",
+              "source_updated_at": "2026-01-15T12:00:05.000000Z",
+              "received_at": "2026-01-15T12:00:10.000000Z",
+              "age_s": 45.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 2,
+            "history": 3,
+            "latest": 3,
+            "backup_status": "not attempted",
+            "backup_before_sha256": null,
+            "backup_after_sha256": null,
+            "backup_rows": null,
+            "free_mb": null
+          }
+        },
+        {
+          "title": "Accept a valid revision",
+          "at": "2026-01-15T12:01:00Z",
+          "message": "A newer source value commits. Its changed display label leaves the canonical identity unchanged.",
+          "operation": "ingest",
+          "decisions": [
+            {
+              "kind": "accepted",
+              "reason": "A new source revision was committed.",
+              "record": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]"
+            }
+          ],
+          "input": {
+            "records": [
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "103.25",
+                "source_updated_at": "2026-01-15T12:00:55Z",
+                "display_name": "Northbridge / Southbank · renamed display"
+              }
+            ],
+            "received_at": "2026-01-15T12:01:00Z",
+            "controls": {}
+          },
+          "metrics": {
+            "received": 10,
+            "inserted": 4,
+            "duplicates": 1,
+            "rejected": 3,
+            "out_of_order": 2,
+            "history_count": 4,
+            "latest_count": 3,
+            "fresh_count": 3,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"-45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "101.25",
+              "source_updated_at": "2026-01-15T12:00:46.000000Z",
+              "received_at": "2026-01-15T12:00:50.000000Z",
+              "age_s": 14.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            },
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",\"none\",\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "100.75",
+              "source_updated_at": "2026-01-15T12:00:46.000000Z",
+              "received_at": "2026-01-15T12:00:50.000000Z",
+              "age_s": 14.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            },
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank · renamed display",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "103.25",
+              "source_updated_at": "2026-01-15T12:00:55.000000Z",
+              "received_at": "2026-01-15T12:01:00.000000Z",
+              "age_s": 5.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 3,
+            "history": 4,
+            "latest": 3,
+            "backup_status": "not attempted",
+            "backup_before_sha256": null,
+            "backup_after_sha256": null,
+            "backup_rows": null,
+            "free_mb": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "atomic-retry",
+      "label": "Rollback + retry",
+      "summary": "An injected failure interrupts a batch after its snapshot is inserted.",
+      "lesson": "A failed batch leaves no partial snapshot or quote revision; the source payload can be retried.",
+      "principle": "Snapshot, current value, and history commit in one SQLite transaction.",
+      "steps": [
+        {
+          "title": "Seed a committed value",
+          "at": "2026-01-15T12:00:05Z",
+          "message": "The database has one snapshot, one history revision, and one current value.",
+          "operation": "ingest",
+          "decisions": [
+            {
+              "kind": "accepted",
+              "reason": "A new source revision was committed.",
+              "record": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]"
+            }
+          ],
+          "input": {
+            "records": [
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "102.25",
+                "source_updated_at": "2026-01-15T12:00:00Z"
+              }
+            ],
+            "received_at": "2026-01-15T12:00:05Z",
+            "controls": {}
+          },
+          "metrics": {
+            "received": 1,
+            "inserted": 1,
+            "duplicates": 0,
+            "rejected": 0,
+            "out_of_order": 0,
+            "history_count": 1,
+            "latest_count": 1,
+            "fresh_count": 1,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "102.25",
+              "source_updated_at": "2026-01-15T12:00:00.000000Z",
+              "received_at": "2026-01-15T12:00:05.000000Z",
+              "age_s": 5.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 1,
+            "history": 1,
+            "latest": 1,
+            "backup_status": "not attempted",
+            "backup_before_sha256": null,
+            "backup_after_sha256": null,
+            "backup_rows": null,
+            "free_mb": null
+          }
+        },
+        {
+          "title": "Inject a failure after the snapshot",
+          "at": "2026-01-15T12:00:25Z",
+          "message": "The transaction inserts its snapshot, then the fault fires before quote writes. Rollback restores all three table counts and the current value.",
+          "operation": "ingest_with_fault",
+          "decisions": [
+            {
+              "kind": "rollback",
+              "reason": "Injected failure after snapshot insertion; the whole transaction rolled back.",
+              "record": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]"
+            }
+          ],
+          "input": {
+            "records": [
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "104.25",
+                "source_updated_at": "2026-01-15T12:00:20Z"
+              }
+            ],
+            "received_at": "2026-01-15T12:00:25Z",
+            "controls": {
+              "fail_after_snapshot": true
+            }
+          },
+          "metrics": {
+            "received": 2,
+            "inserted": 1,
+            "duplicates": 0,
+            "rejected": 1,
+            "out_of_order": 0,
+            "history_count": 1,
+            "latest_count": 1,
+            "fresh_count": 1,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "102.25",
+              "source_updated_at": "2026-01-15T12:00:00.000000Z",
+              "received_at": "2026-01-15T12:00:05.000000Z",
+              "age_s": 25.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 1,
+            "history": 1,
+            "latest": 1,
+            "backup_status": "not attempted",
+            "backup_before_sha256": null,
+            "backup_after_sha256": null,
+            "backup_rows": null,
+            "free_mb": null
+          }
+        },
+        {
+          "title": "Retry the same source payload",
+          "at": "2026-01-15T12:00:30Z",
+          "message": "The retry commits a complete revision. The failed attempt did not consume the update or leave a partial snapshot.",
+          "operation": "ingest",
+          "decisions": [
+            {
+              "kind": "accepted",
+              "reason": "A new source revision was committed.",
+              "record": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]"
+            }
+          ],
+          "input": {
+            "records": [
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "104.25",
+                "source_updated_at": "2026-01-15T12:00:20Z"
+              }
+            ],
+            "received_at": "2026-01-15T12:00:30Z",
+            "controls": {}
+          },
+          "metrics": {
+            "received": 3,
+            "inserted": 2,
+            "duplicates": 0,
+            "rejected": 1,
+            "out_of_order": 0,
+            "history_count": 2,
+            "latest_count": 1,
+            "fresh_count": 1,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "104.25",
+              "source_updated_at": "2026-01-15T12:00:20.000000Z",
+              "received_at": "2026-01-15T12:00:30.000000Z",
+              "age_s": 10.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 2,
+            "history": 2,
+            "latest": 1,
+            "backup_status": "not attempted",
+            "backup_before_sha256": null,
+            "backup_after_sha256": null,
+            "backup_rows": null,
+            "free_mb": null
+          }
+        },
+        {
+          "title": "Confirm the retry is idempotent",
+          "at": "2026-01-15T12:00:40Z",
+          "message": "Delivering the committed source revision once more adds no history.",
+          "operation": "ingest",
+          "decisions": [
+            {
+              "kind": "duplicate",
+              "reason": "Same identity, source timestamp, and value; no new snapshot, history, or freshness.",
+              "record": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]"
+            }
+          ],
+          "input": {
+            "records": [
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "104.25",
+                "source_updated_at": "2026-01-15T12:00:20Z"
+              }
+            ],
+            "received_at": "2026-01-15T12:00:40Z",
+            "controls": {}
+          },
+          "metrics": {
+            "received": 4,
+            "inserted": 2,
+            "duplicates": 1,
+            "rejected": 1,
+            "out_of_order": 0,
+            "history_count": 2,
+            "latest_count": 1,
+            "fresh_count": 1,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "104.25",
+              "source_updated_at": "2026-01-15T12:00:20.000000Z",
+              "received_at": "2026-01-15T12:00:30.000000Z",
+              "age_s": 20.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 2,
+            "history": 2,
+            "latest": 1,
+            "backup_status": "not attempted",
+            "backup_before_sha256": null,
+            "backup_after_sha256": null,
+            "backup_rows": null,
+            "free_mb": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "backup-recovery",
+      "label": "Backup + recovery",
+      "summary": "A corrupted backup candidate fails validation while the verified recovery point survives.",
+      "lesson": "Restore and query a candidate before promotion, and preserve the previous verified copy on failure.",
+      "principle": "A backup is promoted only after SQLite integrity checks and an actual restore query pass.",
+      "steps": [
+        {
+          "title": "Seed the live database",
+          "at": "2026-01-15T12:00:05Z",
+          "message": "A single synthetic current value is ready for the first recovery point.",
+          "operation": "ingest",
+          "decisions": [
+            {
+              "kind": "accepted",
+              "reason": "A new source revision was committed.",
+              "record": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]"
+            }
+          ],
+          "input": {
+            "records": [
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "102.25",
+                "source_updated_at": "2026-01-15T12:00:00Z"
+              }
+            ],
+            "received_at": "2026-01-15T12:00:05Z",
+            "controls": {}
+          },
+          "metrics": {
+            "received": 1,
+            "inserted": 1,
+            "duplicates": 0,
+            "rejected": 0,
+            "out_of_order": 0,
+            "history_count": 1,
+            "latest_count": 1,
+            "fresh_count": 1,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "102.25",
+              "source_updated_at": "2026-01-15T12:00:00.000000Z",
+              "received_at": "2026-01-15T12:00:05.000000Z",
+              "age_s": 5.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 1,
+            "history": 1,
+            "latest": 1,
+            "backup_status": "not attempted",
+            "backup_before_sha256": null,
+            "backup_after_sha256": null,
+            "backup_rows": null,
+            "free_mb": null
+          }
+        },
+        {
+          "title": "Verify the first recovery point",
+          "at": "2026-01-15T12:00:10Z",
+          "message": "SQLite creates a real candidate database. Read-only integrity checks and queries against a restored copy pass before promotion.",
+          "operation": "backup",
+          "decisions": [
+            {
+              "kind": "backup_ok",
+              "record": "verified backup",
+              "reason": "SQLite integrity checks and queries against a restored copy passed; candidate promoted."
+            }
+          ],
+          "input": {
+            "action": "SQLite backup, read-only integrity check, restore query, then promotion",
+            "injected_fault": null
+          },
+          "metrics": {
+            "received": 1,
+            "inserted": 1,
+            "duplicates": 0,
+            "rejected": 0,
+            "out_of_order": 0,
+            "history_count": 1,
+            "latest_count": 1,
+            "fresh_count": 1,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "102.25",
+              "source_updated_at": "2026-01-15T12:00:00.000000Z",
+              "received_at": "2026-01-15T12:00:05.000000Z",
+              "age_s": 10.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 1,
+            "history": 1,
+            "latest": 1,
+            "backup_status": "verified",
+            "backup_before_sha256": null,
+            "backup_after_sha256": "97271a00b619322037b74cd6730fb956cb2c46d4cb8dbbff690b98e6ebd9b8ed",
+            "backup_rows": 1,
+            "free_mb": null
+          }
+        },
+        {
+          "title": "Advance the live database",
+          "at": "2026-01-15T12:00:25Z",
+          "message": "The live database now holds two current records. The previous verified backup still restores its earlier one-record state.",
+          "operation": "ingest",
+          "decisions": [
+            {
+              "kind": "accepted",
+              "reason": "A new source revision was committed.",
+              "record": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]"
+            },
+            {
+              "kind": "accepted",
+              "reason": "A new source revision was committed.",
+              "record": "[\"Beacon\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"below\"]"
+            }
+          ],
+          "input": {
+            "records": [
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "104.25",
+                "source_updated_at": "2026-01-15T12:00:20Z"
+              },
+              {
+                "provider": "Beacon",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "below",
+                "value": "97.5",
+                "source_updated_at": "2026-01-15T12:00:20Z"
+              }
+            ],
+            "received_at": "2026-01-15T12:00:25Z",
+            "controls": {}
+          },
+          "metrics": {
+            "received": 3,
+            "inserted": 3,
+            "duplicates": 0,
+            "rejected": 0,
+            "out_of_order": 0,
+            "history_count": 3,
+            "latest_count": 2,
+            "fresh_count": 2,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "104.25",
+              "source_updated_at": "2026-01-15T12:00:20.000000Z",
+              "received_at": "2026-01-15T12:00:25.000000Z",
+              "age_s": 5.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            },
+            {
+              "key": "[\"Beacon\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"below\"]",
+              "source": "Beacon",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "below",
+              "value": "97.5",
+              "source_updated_at": "2026-01-15T12:00:20.000000Z",
+              "received_at": "2026-01-15T12:00:25.000000Z",
+              "age_s": 5.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 2,
+            "history": 3,
+            "latest": 2,
+            "backup_status": "verified",
+            "backup_before_sha256": null,
+            "backup_after_sha256": "97271a00b619322037b74cd6730fb956cb2c46d4cb8dbbff690b98e6ebd9b8ed",
+            "backup_rows": 1,
+            "free_mb": null
+          }
+        },
+        {
+          "title": "Reject a truncated candidate",
+          "at": "2026-01-15T12:00:30Z",
+          "message": "The injected fault truncates only the temporary candidate. Validation fails; the previous backup's actual SHA-256 is unchanged and its one record still restores.",
+          "operation": "backup",
+          "decisions": [
+            {
+              "kind": "backup_failed",
+              "record": "verified backup",
+              "reason": "Truncated candidate failed validation; no candidate promoted and the previous backup was preserved."
+            }
+          ],
+          "input": {
+            "action": "SQLite backup, read-only integrity check, restore query, then promotion",
+            "injected_fault": "truncated"
+          },
+          "metrics": {
+            "received": 3,
+            "inserted": 3,
+            "duplicates": 0,
+            "rejected": 0,
+            "out_of_order": 0,
+            "history_count": 3,
+            "latest_count": 2,
+            "fresh_count": 2,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "104.25",
+              "source_updated_at": "2026-01-15T12:00:20.000000Z",
+              "received_at": "2026-01-15T12:00:25.000000Z",
+              "age_s": 10.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            },
+            {
+              "key": "[\"Beacon\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"below\"]",
+              "source": "Beacon",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "below",
+              "value": "97.5",
+              "source_updated_at": "2026-01-15T12:00:20.000000Z",
+              "received_at": "2026-01-15T12:00:25.000000Z",
+              "age_s": 10.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 2,
+            "history": 3,
+            "latest": 2,
+            "backup_status": "failed; previous verified copy preserved",
+            "backup_before_sha256": "97271a00b619322037b74cd6730fb956cb2c46d4cb8dbbff690b98e6ebd9b8ed",
+            "backup_after_sha256": "97271a00b619322037b74cd6730fb956cb2c46d4cb8dbbff690b98e6ebd9b8ed",
+            "backup_rows": 1,
+            "free_mb": null
+          }
+        },
+        {
+          "title": "Promote a verified replacement",
+          "at": "2026-01-15T12:00:40Z",
+          "message": "A fresh candidate passes validation and restore queries. Promotion replaces the recovery point with a verified two-record state.",
+          "operation": "backup",
+          "decisions": [
+            {
+              "kind": "backup_ok",
+              "record": "verified backup",
+              "reason": "SQLite integrity checks and queries against a restored copy passed; candidate promoted."
+            }
+          ],
+          "input": {
+            "action": "SQLite backup, read-only integrity check, restore query, then promotion",
+            "injected_fault": null
+          },
+          "metrics": {
+            "received": 3,
+            "inserted": 3,
+            "duplicates": 0,
+            "rejected": 0,
+            "out_of_order": 0,
+            "history_count": 3,
+            "latest_count": 2,
+            "fresh_count": 2,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "104.25",
+              "source_updated_at": "2026-01-15T12:00:20.000000Z",
+              "received_at": "2026-01-15T12:00:25.000000Z",
+              "age_s": 20.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            },
+            {
+              "key": "[\"Beacon\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"below\"]",
+              "source": "Beacon",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "below",
+              "value": "97.5",
+              "source_updated_at": "2026-01-15T12:00:20.000000Z",
+              "received_at": "2026-01-15T12:00:25.000000Z",
+              "age_s": 20.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 2,
+            "history": 3,
+            "latest": 2,
+            "backup_status": "verified",
+            "backup_before_sha256": "97271a00b619322037b74cd6730fb956cb2c46d4cb8dbbff690b98e6ebd9b8ed",
+            "backup_after_sha256": "b6e07acef287e08b85bde611fa60b6cdcd43b66faf36ab79ca97be943f84769b",
+            "backup_rows": 2,
+            "free_mb": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "disk-guard",
+      "label": "Disk guard",
+      "summary": "A simulated storage shortage pauses intake while existing values keep aging.",
+      "lesson": "Stopping intake must not keep old data classified as fresh; recovery requires a new source update.",
+      "principle": "Resource protection and freshness evaluation remain independent.",
+      "steps": [
+        {
+          "title": "Intake with available storage",
+          "at": "2026-01-15T12:00:05Z",
+          "message": "The explicit simulated measurement is 512 MB, above the lab's 256 MB intake threshold.",
+          "operation": "ingest",
+          "decisions": [
+            {
+              "kind": "accepted",
+              "reason": "A new source revision was committed.",
+              "record": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]"
+            }
+          ],
+          "input": {
+            "records": [
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "102.25",
+                "source_updated_at": "2026-01-15T12:00:00Z"
+              }
+            ],
+            "received_at": "2026-01-15T12:00:05Z",
+            "controls": {
+              "free_mb": 512
+            }
+          },
+          "metrics": {
+            "received": 1,
+            "inserted": 1,
+            "duplicates": 0,
+            "rejected": 0,
+            "out_of_order": 0,
+            "history_count": 1,
+            "latest_count": 1,
+            "fresh_count": 1,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "102.25",
+              "source_updated_at": "2026-01-15T12:00:00.000000Z",
+              "received_at": "2026-01-15T12:00:05.000000Z",
+              "age_s": 5.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 1,
+            "history": 1,
+            "latest": 1,
+            "backup_status": "not attempted",
+            "backup_before_sha256": null,
+            "backup_after_sha256": null,
+            "backup_rows": null,
+            "free_mb": 512
+          }
+        },
+        {
+          "title": "Pause intake below the threshold",
+          "at": "2026-01-15T12:00:30Z",
+          "message": "The simulated measurement falls to 64 MB. Intake is skipped before records are counted as received or timestamps change.",
+          "operation": "ingest",
+          "decisions": [
+            {
+              "kind": "blocked",
+              "record": "batch",
+              "reason": "Simulated disk availability 64 MB is below the 256 MB intake threshold. No records received or timestamps refreshed."
+            }
+          ],
+          "input": {
+            "records": [
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "104.25",
+                "source_updated_at": "2026-01-15T12:00:25Z"
+              }
+            ],
+            "received_at": "2026-01-15T12:00:30Z",
+            "controls": {
+              "free_mb": 64
+            }
+          },
+          "metrics": {
+            "received": 1,
+            "inserted": 1,
+            "duplicates": 0,
+            "rejected": 0,
+            "out_of_order": 0,
+            "history_count": 1,
+            "latest_count": 1,
+            "fresh_count": 1,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "102.25",
+              "source_updated_at": "2026-01-15T12:00:00.000000Z",
+              "received_at": "2026-01-15T12:00:05.000000Z",
+              "age_s": 30.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 1,
+            "history": 1,
+            "latest": 1,
+            "backup_status": "not attempted",
+            "backup_before_sha256": null,
+            "backup_after_sha256": null,
+            "backup_rows": null,
+            "free_mb": 64
+          }
+        },
+        {
+          "title": "Keep the freshness gate running",
+          "at": "2026-01-15T12:01:40Z",
+          "message": "Intake remains paused. The previously stored source value is now stale and excluded from the fresh count; its history is preserved.",
+          "operation": "ingest",
+          "decisions": [
+            {
+              "kind": "blocked",
+              "record": "batch",
+              "reason": "Simulated disk availability 64 MB is below the 256 MB intake threshold. No records received or timestamps refreshed."
+            },
+            {
+              "kind": "expired",
+              "record": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "reason": "The 90-second source-age window has elapsed. The freshness gate excludes this value while intake is paused; history remains available."
+            }
+          ],
+          "input": {
+            "records": [
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "104.5",
+                "source_updated_at": "2026-01-15T12:01:35Z"
+              }
+            ],
+            "received_at": "2026-01-15T12:01:40Z",
+            "controls": {
+              "free_mb": 64
+            }
+          },
+          "metrics": {
+            "received": 1,
+            "inserted": 1,
+            "duplicates": 0,
+            "rejected": 0,
+            "out_of_order": 0,
+            "history_count": 1,
+            "latest_count": 1,
+            "fresh_count": 0,
+            "stale_count": 1
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "102.25",
+              "source_updated_at": "2026-01-15T12:00:00.000000Z",
+              "received_at": "2026-01-15T12:00:05.000000Z",
+              "age_s": 100.0,
+              "status": "stale",
+              "detail": "Source age exceeds 90 seconds; a newer receipt does not renew it."
+            }
+          ],
+          "storage": {
+            "snapshots": 1,
+            "history": 1,
+            "latest": 1,
+            "backup_status": "not attempted",
+            "backup_before_sha256": null,
+            "backup_after_sha256": null,
+            "backup_rows": null,
+            "free_mb": 64
+          }
+        },
+        {
+          "title": "Recover intake and freshness",
+          "at": "2026-01-15T12:02:00Z",
+          "message": "Storage returns to a simulated 512 MB. A new source update commits and restores a fresh current value.",
+          "operation": "ingest",
+          "decisions": [
+            {
+              "kind": "accepted",
+              "reason": "A new source revision was committed.",
+              "record": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]"
+            }
+          ],
+          "input": {
+            "records": [
+              {
+                "provider": "Atlas",
+                "event_id": "event-a",
+                "market": "threshold",
+                "period": "full_event",
+                "line": "45.5",
+                "scope": null,
+                "outcome": "above",
+                "value": "105.25",
+                "source_updated_at": "2026-01-15T12:01:59Z"
+              }
+            ],
+            "received_at": "2026-01-15T12:02:00Z",
+            "controls": {
+              "free_mb": 512
+            }
+          },
+          "metrics": {
+            "received": 2,
+            "inserted": 2,
+            "duplicates": 0,
+            "rejected": 0,
+            "out_of_order": 0,
+            "history_count": 2,
+            "latest_count": 1,
+            "fresh_count": 1,
+            "stale_count": 0
+          },
+          "quotes": [
+            {
+              "key": "[\"Atlas\",\"event-a\",\"threshold\",\"full_event\",\"45.5\",null,\"above\"]",
+              "source": "Atlas",
+              "event": "Northbridge / Southbank",
+              "market": "threshold",
+              "outcome": "above",
+              "value": "105.25",
+              "source_updated_at": "2026-01-15T12:01:59.000000Z",
+              "received_at": "2026-01-15T12:02:00.000000Z",
+              "age_s": 1.0,
+              "status": "fresh",
+              "detail": "Source age is within the 90-second window and 5-second clock tolerance."
+            }
+          ],
+          "storage": {
+            "snapshots": 2,
+            "history": 2,
+            "latest": 1,
+            "backup_status": "not attempted",
+            "backup_before_sha256": null,
+            "backup_after_sha256": null,
+            "backup_rows": null,
+            "free_mb": 512
+          }
+        }
+      ]
+    }
+  ]
+}

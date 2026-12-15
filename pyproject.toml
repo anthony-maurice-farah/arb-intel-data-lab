@@ -1,0 +1,9 @@
+[project]
+name = "arb-intel-data-lab"
+version = "0.1.0"
+description = "Synthetic data reliability lab with inspectable Python and SQLite replays"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.ruff]
+line-length = 110
